@@ -673,16 +673,9 @@ fi
 
 The tool is a Python package in `src/claude_code_auth_switch/`, built with hatchling. [uv](https://docs.astral.sh/uv/) manages the environment, and `uv.lock` pins the dependencies. GitHub Actions runs `.github/workflows/ci.yml` on every push to `master` and on every pull request. It runs ruff and mypy, and the tests on Python 3.12 to 3.15 on Linux, and on Python 3.12 and 3.15 on macOS. The macOS jobs cover the tests, not a real Claude Code login, so the [macOS notes](#macos-and-wsl-notes) still apply.
 
-### Commit hooks
+### Private identifiers in commits
 
-The research behind this tool comes from real machines and real accounts. Home paths, account names, cloud project IDs and company names show up in terminals and binary dumps, and from there they can slip into a commit. `scripts/hooks` holds a pre-commit and a commit-msg hook. They refuse a commit when a staged line or the commit message matches a private identifier. The identifiers live in a file outside the repository, because a list in the repository would publish the strings that the hooks keep out. Set it up once per clone:
-
-```bash
-git config core.hooksPath scripts/hooks
-git config hooks.forbiddenPatternsFile ~/.config/git/forbidden-patterns.txt  # any path outside the repo
-```
-
-The file holds one extended regex per line, matched case-insensitively. Blank lines and `#` comments are ignored. Until `hooks.forbiddenPatternsFile` points at a file with at least one pattern, both hooks refuse every commit and print how to fix it. The hooks use `mapfile`, so they need bash 4 or newer. Docs and examples use placeholder names such as `<your-project-id>` and `~/devel/projects/company`.
+Terminals and binary dumps from real machines show home paths, account names, cloud project IDs and company names, so docs and examples use placeholders such as `<your-project-id>` and `~/devel/projects/company`. [forbidden-patterns-git-hook](https://github.com/fprochazka/forbidden-patterns-git-hook) can refuse commits that contain the real ones.
 
 ### Tests
 
